@@ -1,0 +1,188 @@
+@import "tailwindcss";
+@import "uniwind";
+
+@theme {
+  --font-outfit-regular: Outfit-Regular;
+  --font-outfit-medium: Outfit-Medium;
+  --font-outfit-semibold: Outfit-SemiBold;
+  --font-outfit-bold: Outfit-Bold;
+  --font-outfit-extrabold: Outfit-ExtraBold;
+
+  /* --font-outfit-regular: AnekMalayalam-Regular;
+  --font-outfit-medium: AnekMalayalam-Medium;
+  --font-outfit-semibold: AnekMalayalam-SemiBold;
+  --font-outfit-bold: AnekMalayalam-Bold;
+  --font-outfit-extrabold: AnekMalayalam-ExtraBold; */
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      /* Background colors */
+      --color-background: #f5f5f5;
+      --color-surface: #f5f5f5;
+      --color-surface-elevated: #ffffff;
+
+      /* Text colors */
+      --color-text-primary: #111111;
+      --color-text-secondary: #6b7280;
+      --color-text-tertiary: #9ca3af;
+      --color-text-inverse: #ffffff;
+      --color-text-xs: #000000;
+      --color-text-see-all: #000000;
+
+      /* Border colors */
+      --color-border: #e5e7eb;
+      --color-border-strong: #d1d5db;
+      --color-border-card: #ffffff;
+      --color-border-qa: #353536;
+
+      /* Brand / Accent */
+      --color-primary: #f7ac16;
+      --color-primary-foreground: #111111;
+
+      /* Status colors */
+      --color-success: #22c55e;
+      --color-error: #ef4444;
+      --color-warning: #f59e0b;
+      --color-info: #3b82f6;
+
+      /* Tab Bar */
+      --color-tab-bar: #ffffff;
+      --color-tab-bar-border: #e5e7eb;
+      --color-tab-active: #f7ac16;
+      --color-tab-inactive: #9ca3af;
+
+      /* Card */
+      --color-card: #ecebe7;
+      --color-card-foreground: #111111;
+      --color-card-secondary: #ecebe7;
+      --color-card-banner-background: #f5f2ec;
+      --color-card-progress-background: #1f1f1f;
+      --color-card-qa-background: #dfdeda;
+
+      /* Input */
+      --color-input: #f5f5f5;
+      --color-input-border: #d1d5db;
+      --color-input-placeholder: #9ca3af;
+
+      /* Overlay */
+      --color-overlay: #000000;
+
+      /* Search Container */
+      --color-search-container: #f5f5f5;
+
+      /* Icon Wrapper */
+      --color-icon-container: #ffffff;
+
+      /* Modal Container */
+      --color-modal-container: #f5f5f5;
+      --color-bottom-sheet: #ffffff;
+
+      /* Menu Icon Colors */
+      --color-menu-courses: #4caf50;
+      --color-menu-mentors: #000000;
+      --color-menu-user: #ff7262;
+      --color-menu-batches: #996bfe;
+      --color-menu-payments: #00c0e8;
+      --color-menu-jobs: #0088ff;
+      --color-menu-banner: #ff2d55;
+      --color-menu-attendance: #ff8d28;
+      --color-menu-placement: #526fff;
+      --color-menu-quiz: #6155f5;
+      --color-menu-assignment: #02542d;
+      --color-menu-messages: #e8b931;
+      --color-menu-news: #183057;
+
+      /* Bottom Container */
+      --color-bottom-container: #ffffff;
+
+      /* Input Container */
+      --color-input-container: #2f2f2f05;
+    }
+
+    @variant dark {
+      /* Background colors */
+      --color-background: #000000;
+      --color-surface: #171717;
+      --color-surface-elevated: #262626;
+
+      /* Text colors */
+      --color-text-primary: #fafafa;
+      --color-text-secondary: #a3a3a3;
+      --color-text-tertiary: #737373;
+      --color-text-inverse: #111111;
+      --color-text-xs: #827a7ad9;
+      --color-text-see-all: #f7ac16;
+
+      /* Border colors */
+      --color-border: #262626;
+      --color-border-strong: #404040;
+      --color-border-card: #666666;
+      --color-border-qa: #353536;
+
+      /* Brand / Accent */
+      --color-primary: #ffc043;
+      --color-primary-foreground: #111111;
+
+      /* Status colors */
+      --color-success: #22c55e;
+      --color-error: #ef4444;
+      --color-warning: #f59e0b;
+      --color-info: #3b82f6;
+
+      /* Tab Bar */
+      --color-tab-bar: #171717;
+      --color-tab-bar-border: #262626;
+      --color-tab-active: #f7ac16;
+      --color-tab-inactive: #a7a9b7;
+
+      /* Card */
+      --color-card: #171717;
+      --color-card-foreground: #fafafa;
+      --color-card-secondary: #0f0d0d;
+      --color-card-banner-background: #44444429;
+      --color-card-progress-background: #1f1f1f;
+      --color-card-qa-background: #1f1f20;
+
+      /* Input */
+      --color-input: #262626;
+      --color-input-border: #404040;
+      --color-input-placeholder: #737373;
+
+      /* Overlay */
+      --color-overlay: #000000;
+
+      /* Search Container */
+      --color-search-container: #1f1f1f;
+
+      /* Icon Wrapper */
+      --color-icon-container: #ffd000;
+
+      /* Modal Container */
+      --color-modal-container: #27272a;
+      --color-bottom-sheet: #080808;
+
+      /* Menu Icon Colors */
+      --color-menu-courses: #dab763;
+      --color-menu-mentors: #dab763;
+      --color-menu-user: #dab763;
+      --color-menu-batches: #dab763;
+      --color-menu-payments: #dab763;
+      --color-menu-jobs: #dab763;
+      --color-menu-banner: #dab763;
+      --color-menu-attendance: #dab763;
+      --color-menu-placement: #dab763;
+      --color-menu-quiz: #dab763;
+      --color-menu-assignment: #dab763;
+      --color-menu-messages: #dab763;
+      --color-menu-news: #dab763;
+
+      /* Bottom Container */
+      --color-bottom-container: #000000;
+
+      /* Input Container */
+      --color-input-container: #2f2f2f47;
+    }
+  }
+}

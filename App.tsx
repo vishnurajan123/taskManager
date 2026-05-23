@@ -5,41 +5,33 @@
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { Platform, StatusBar, useColorScheme } from 'react-native';
+
+import './global.css';
+import { Routes } from '@routes';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+
+if (__DEV__) {
+  require('./ReactotronConfig');
+}
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <KeyboardProvider navigationBarTranslucent>
+      {Platform.OS === 'android' ? (
+        <StatusBar
+          backgroundColor="transparent"
+          translucent
+          barStyle="dark-content"
+        />
+      ) : (
+        <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+      )}
+      <Routes />
+    </KeyboardProvider>
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default App;

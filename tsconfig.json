@@ -1,7 +1,22 @@
 {
   "extends": "@react-native/typescript-config",
   "compilerOptions": {
-    "types": ["jest"]
+    "types": ["jest"],
+    "baseUrl": "./",
+    "paths": {
+      // "@assets/*": ["src/assets/*"],
+      "@components": ["src/components"],
+      // "@config": ["src/config"],
+      "@constants": ["src/constants"],
+      // "@containers": ["src/containers"],
+      "@routes": ["src/routes"],
+      "@screens": ["src/screens"],
+      "@services": ["src/services"],
+      "@store": ["src/store"],
+      "@utils": ["src/utils"],
+      // "@types": ["src/types"],
+      "@hooks": ["src/hooks"]
+    }
   },
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": ["**/node_modules", "**/Pods"]
