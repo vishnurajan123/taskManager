@@ -20,6 +20,7 @@ export function CreateTaskScreen() {
     showStatusModal,
     setShowStatusModal,
     location,
+    placeName,
     isFetchingLocation,
     modeOptions,
     onChangeDate,
@@ -107,13 +108,6 @@ export function CreateTaskScreen() {
                 setOpen={handleCategoryOpen}
               />
 
-              <RadioButton
-                label="Mode"
-                options={modeOptions}
-                selectedValue={mode}
-                onValueChange={setMode}
-              />
-
               {/* Status Field (only interactive in Edit Mode) */}
               <View style={styles.dropdownContainer}>
                 <Text style={styles.label}>Status</Text>
@@ -152,8 +146,9 @@ export function CreateTaskScreen() {
                   <View style={styles.locationCard}>
                     <Icon name="map-marker" size={18} color="#4a00b0" style={styles.locationIcon} />
                     <View style={styles.locationTextContainer}>
-                      <Text style={styles.locationText}>Lat: {location.latitude.toFixed(5)}</Text>
-                      <Text style={styles.locationText}>Lng: {location.longitude.toFixed(5)}</Text>
+                      <Text style={styles.locationText} numberOfLines={3}>
+                        {placeName || 'Loading address...'}
+                      </Text>
                     </View>
                     <TouchableOpacity onPress={clearLocation}>
                       <Icon name="times-circle" size={20} color="#f44336" />
@@ -322,9 +317,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   locationText: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#333',
-    fontFamily: 'monospace',
+    lineHeight: 18,
   },
   saveButton: {
     backgroundColor: '#4a00b0',

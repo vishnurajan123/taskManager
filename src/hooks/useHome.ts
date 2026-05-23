@@ -1,9 +1,11 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import Share from 'react-native-share';
 import { SCREEN_ROUTES } from '@constants';
 import { TaskService } from '../services';
 import { mapApiTaskToFrontend } from './useTasks';
+import { useUserStore } from '@store';
 
 const extractTasks = (response: any) => {
   if (!response) return [];
@@ -16,9 +18,11 @@ const extractTasks = (response: any) => {
 
 export function useHome() {
   const navigation = useNavigation<any>();
-  const shareRef = { current: null };
+  const shareRef = useRef<any>(null);
+  const { user } = useUserStore();
 
   const [allTasks, setAllTasks] = useState<any[]>([]);
+  const [dashboardStats, setDashboardStats] = useState({ total: 0, pending: 0, completed: 0, overdue: 0 });
   const [isLoading, setIsLoading] = useState(false);
 
   const fetchTasks = useCallback(async () => {
@@ -28,6 +32,10 @@ export function useHome() {
       const parsed = extractTasks(response);
       const mapped = parsed.map(mapApiTaskToFrontend).filter(Boolean);
       setAllTasks(mapped);
+
+      if (response && response.success && response.data && response.data.dashboard) {
+        setDashboardStats(response.data.dashboard);
+      }
     } catch (error: any) {
       console.log('Error fetching tasks for home:', error);
     } finally {
@@ -35,11 +43,10 @@ export function useHome() {
     }
   }, []);
 
-  const today = new Date().toISOString().split('T')[0];
-  const totalTasks = allTasks.length;
-  const completedTasks = allTasks.filter(t => t.status === 'completed').length;
-  const pendingTasks = allTasks.filter(t => t.status === 'pending').length;
-  const overdueTasks = allTasks.filter(t => t.status === 'pending' && t.dueDate && t.dueDate < today).length;
+  const totalTasks = dashboardStats.total;
+  const completedTasks = dashboardStats.completed;
+  const pendingTasks = dashboardStats.pending;
+  const overdueTasks = dashboardStats.overdue;
   const recentTasks = allTasks.slice(0, 5);
   const completionRatio = totalTasks ? completedTasks / totalTasks : 0;
 
@@ -65,7 +72,24 @@ export function useHome() {
   };
 
   const handleShare = async () => {
-    Alert.alert('Share', 'Dashboard sharing feature requires a share component to be set up.');
+    try {
+      if (!shareRef.current) {
+        Alert.alert('Error', 'Share card is not ready yet. Please try again.');
+        return;
+      }
+      const uri: string = await shareRef.current.capture();
+      await Share.open({
+        title: 'My Task Dashboard',
+        message: 'Check out my task progress! 📋',
+        url: uri,
+        type: 'image/png',
+        failOnCancel: false,
+      });
+    } catch (error: any) {
+      if (error?.message !== 'User did not share') {
+        Alert.alert('Error', error?.message || 'Failed to share dashboard.');
+      }
+    }
   };
 
   return {
@@ -82,5 +106,6 @@ export function useHome() {
     toggleTaskCompletion,
     shareRef,
     handleShare,
+    user
   };
 }

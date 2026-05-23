@@ -19,6 +19,7 @@ export function HomeScreen() {
     goToEditTask,
     shareRef,
     handleShare,
+    user
   } = useHome();
 
   useFocusEffect(
@@ -37,12 +38,12 @@ export function HomeScreen() {
         pending={pendingTasks}
         overdue={overdueTasks}
         completionRatio={completionRatio}
-        userName="User"
+        userName={user?.name}
       />
 
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>Goodddd Morning, User! 👋</Text>
+          <Text style={styles.greeting}>Hey, {user?.name}!</Text>
           <Text style={styles.subtitle}>Let's manage your tasks</Text>
         </View>
 
@@ -62,7 +63,7 @@ export function HomeScreen() {
               onShare={handleShare}
             />
             <ProgressBar progress={completionRatio} />
-            <Text style={styles.recentTasksTitle}>Recenttt Tasks</Text>
+            <Text style={styles.recentTasksTitle}>Recent Tasks</Text>
           </>
         }
         data={recentTasks}
@@ -104,15 +105,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 50,
     paddingBottom: 10,
+    backgroundColor:"#4a00b0"
   },
   greeting: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#fff',
   },
   subtitle: {
     fontSize: 14,
-    color: '#777',
+    color: '#fff',
     marginTop: 4,
   },
   notificationIcon: {

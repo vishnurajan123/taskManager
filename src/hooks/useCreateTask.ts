@@ -25,7 +25,38 @@ export function useCreateTask() {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [location, setLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [placeName, setPlaceName] = useState<string | null>(null);
   const [isFetchingLocation, setIsFetchingLocation] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    const getPlace = async () => {
+      if (location && typeof location.latitude === 'number' && typeof location.longitude === 'number') {
+        try {
+          const data = await TaskService.getLocationName(location.latitude, location.longitude);
+          if (isMounted) {
+            if (data && data.display_name) {
+              setPlaceName(data.display_name);
+            } else {
+              setPlaceName(`${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}`);
+            }
+          }
+        } catch {
+          if (isMounted) {
+            setPlaceName(`${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}`);
+          }
+        }
+      } else {
+        if (isMounted) {
+          setPlaceName(null);
+        }
+      }
+    };
+    getPlace();
+    return () => {
+      isMounted = false;
+    };
+  }, [location]);
 
   // New Dropdown states
   const [project, setProject] = useState<string | null>(null);
@@ -237,6 +268,7 @@ export function useCreateTask() {
     showStatusModal,
     setShowStatusModal,
     location,
+    placeName,
     isFetchingLocation,
     modeOptions,
     onChangeDate,

@@ -17,6 +17,16 @@ interface TaskItemProps {
       latitude: number;
       longitude: number;
     } | null;
+    rawProject?: {
+      id?: string;
+      _id?: string;
+      name: string;
+    } | null;
+    rawCategory?: {
+      id?: string;
+      _id?: string;
+      name: string;
+    } | null;
   };
   onPress?: () => void;
 }
@@ -28,33 +38,51 @@ export function TaskItem({ task, onPress }: TaskItemProps) {
 
   useEffect(() => {
     let isMounted = true;
-    if (task.location && typeof task.location.latitude === 'number' && typeof task.location.longitude === 'number') {
-      const { latitude, longitude } = task.location;
-      setIsLoadingLocation(true);
-      TaskService.getLocationName(latitude, longitude)
-        .then((data) => {
-          if (isMounted) {
-            if (data && data.display_name) {
-              setPlaceName(data.display_name);
-            } else {
-              setPlaceName(`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
-            }
+    const fetchLocation = async () => {
+      if (
+        task.location &&
+        typeof task.location.latitude === 'number' &&
+        typeof task.location.longitude === 'number'
+      ) {
+        try {
+          const { latitude, longitude } = task.location;
+
+          setIsLoadingLocation(true);
+
+          const data = await TaskService.getLocationName(
+            latitude,
+            longitude,
+          );
+
+          if (!isMounted) return;
+
+          if (data?.display_name) {
+            setPlaceName(data.display_name);
+          } else {
+            setPlaceName(
+              `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`,
+            );
           }
-        })
-        .catch((error) => {
-          console.error('Failed to get location name:', error);
-          if (isMounted) {
-            setPlaceName(`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
+        } catch (error) {
+          console.log('Location fetch error:', error);
+
+          if (isMounted && task.location) {
+            setPlaceName(
+              `${task.location.latitude.toFixed(4)}, ${task.location.longitude.toFixed(4)}`,
+            );
           }
-        })
-        .finally(() => {
+        } finally {
           if (isMounted) {
             setIsLoadingLocation(false);
           }
-        });
-    } else {
-      setPlaceName(null);
-    }
+        }
+      } else {
+        setPlaceName(null);
+      }
+    };
+
+    fetchLocation();
+
     return () => {
       isMounted = false;
     };
@@ -66,22 +94,30 @@ export function TaskItem({ task, onPress }: TaskItemProps) {
   return (
     <TouchableOpacity style={styles.container} onPress={onPress} activeOpacity={0.7}>
       <View style={styles.header}>
-        <Text style={[styles.title, isCompleted && styles.completedText]}>
+        <Text style={[styles.title, isCompleted && styles.completedText]} numberOfLines={1}>
           {task.name}
         </Text>
-        <View style={[styles.badge, isCompleted ? styles.badgeCompleted : styles.badgePending]}>
-          <Text style={styles.badgeText}>{task.status}</Text>
+        <View style={styles.badgesRow}>
+          {task.rawProject?.name && (
+            <View style={[styles.badge, styles.badgeProject]}>
+              <Text style={styles.badgeTextProject}>{task.rawProject.name}</Text>
+            </View>
+          )}
+          {task.rawCategory?.name && (
+            <View style={[styles.badge, styles.badgeCategory]}>
+              <Text style={styles.badgeTextCategory}>{task.rawCategory.name}</Text>
+            </View>
+          )}
+          <View style={[styles.badge, isCompleted ? styles.badgeCompleted : styles.badgePending]}>
+            <Text style={styles.badgeText}>{task.status}</Text>
+          </View>
         </View>
       </View>
 
       <View style={styles.detailsContainer}>
         <View style={styles.detailRow}>
-          <Text style={styles.label}>Mode:</Text>
-          <Text style={styles.value}>{task.mode.toUpperCase()}</Text>
-        </View>
-        <View style={styles.detailRow}>
           <Text style={styles.label}>Due:</Text>
-          <Text style={styles.value}>{task.dueDate} at {task.dueTime}</Text>
+          <Text style={styles.value}>{new Date(task.dueDate).toLocaleDateString()}</Text>
         </View>
         <View style={styles.detailRow}>
           <Text style={styles.label}>Created:</Text>
@@ -139,13 +175,36 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
-    marginLeft: 8,
+    marginLeft: 6,
   },
   badgeCompleted: {
     backgroundColor: '#e8f5e9',
   },
   badgePending: {
     backgroundColor: '#fff3e0',
+  },
+  badgeProject: {
+    backgroundColor: '#e3f2fd', // Premium light blue for Project
+  },
+  badgeTextProject: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#0d47a1', // Dark blue
+    textTransform: 'capitalize',
+  },
+  badgeCategory: {
+    backgroundColor: '#f3e5f5', // Premium light purple for Category
+  },
+  badgeTextCategory: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#4a148c', // Dark purple
+    textTransform: 'capitalize',
+  },
+  badgesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 0,
   },
   badgeText: {
     fontSize: 12,

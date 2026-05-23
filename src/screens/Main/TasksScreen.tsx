@@ -3,9 +3,11 @@ import { View, StyleSheet, FlatList, TextInput, TouchableOpacity, Text, Activity
 import { CustomHeader, TaskItem, NewTaskButton, FilterModal } from '@components';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { useTasks } from '@hooks';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { SCREEN_ROUTES } from '@constants';
 
 export function TasksScreen() {
+  const navigation = useNavigation<any>();
   const {
     searchQuery,
     setSearchQuery,
@@ -21,6 +23,9 @@ export function TasksScreen() {
     categoryCount,
     isLoading,
     fetchTasks,
+    handleRefresh,
+    loadMore,
+    appliedFiltersCount,
     applyFilters,
     clearFilters,
     goToCreateTask,
@@ -29,7 +34,7 @@ export function TasksScreen() {
 
   useFocusEffect(
     React.useCallback(() => {
-      fetchTasks();
+      fetchTasks(1);
     }, [fetchTasks])
   );
 
@@ -38,7 +43,6 @@ export function TasksScreen() {
       <CustomHeader title="Tasks" />
 
       <View style={styles.content}>
-        {/* Search and Filter Row */}
         <View style={styles.searchRow}>
           <View style={styles.searchContainer}>
             <Icon name="search" size={16} color="#999" style={styles.searchIcon} />
@@ -50,11 +54,18 @@ export function TasksScreen() {
             />
           </View>
           <TouchableOpacity style={styles.filterButton} onPress={() => setFilterModalVisible(true)}>
-            <Icon
-              name="filter"
-              size={20}
-              color={filterStatus || filterCategory || filterProject ? '#4a00b0' : '#666'}
-            />
+            <View style={styles.filterIconWrapper}>
+              <Icon
+                name="filter"
+                size={20}
+                color={appliedFiltersCount > 0 ? '#4a00b0' : '#666'}
+              />
+              {appliedFiltersCount > 0 && (
+                <View style={styles.filterBadge}>
+                  <Text style={styles.filterBadgeText}>{appliedFiltersCount}</Text>
+                </View>
+              )}
+            </View>
           </TouchableOpacity>
         </View>
 
@@ -64,7 +75,7 @@ export function TasksScreen() {
             style={styles.navButton}
             activeOpacity={0.8}
             onPress={() => {
-              /* navigate to Projects */
+              navigation.navigate(SCREEN_ROUTES.PROJECTS);
             }}
           >
             <View style={styles.navButtonLeft}>
@@ -85,7 +96,7 @@ export function TasksScreen() {
             style={styles.navButton}
             activeOpacity={0.8}
             onPress={() => {
-              /* navigate to Categories */
+             navigation.navigate(SCREEN_ROUTES.CATEGORIES)
             }}
           >
             <View style={styles.navButtonLeft}>
@@ -115,8 +126,17 @@ export function TasksScreen() {
           )}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
-          onRefresh={fetchTasks}
+          onRefresh={handleRefresh}
           refreshing={isLoading}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.3}
+          ListFooterComponent={
+            isLoading && filteredTasks.length > 0 ? (
+              <View style={styles.listFooter}>
+                <ActivityIndicator size="small" color="#4a00b0" />
+              </View>
+            ) : null
+          }
           ListEmptyComponent={
             isLoading ? (
               <View style={styles.emptyContainer}>
@@ -189,6 +209,33 @@ const styles = StyleSheet.create({
     borderColor: '#e0e0e0',
     marginLeft: 12,
     justifyContent: 'center',
+    alignItems: 'center',
+  },
+  filterIconWrapper: {
+    position: 'relative',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  filterBadge: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
+    backgroundColor: '#4a00b0',
+    borderRadius: 9,
+    minWidth: 16,
+    height: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 3,
+  },
+  filterBadgeText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: '700',
+    lineHeight: 12,
+  },
+  listFooter: {
+    paddingVertical: 16,
     alignItems: 'center',
   },
   headerRow: {

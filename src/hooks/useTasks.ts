@@ -26,10 +26,13 @@ export function mapApiTaskToFrontend(apiTask: any) {
     createdAt: apiTask.createdAt || new Date().toISOString(),
     status: apiTask.status || 'pending',
     mode: apiTask.mode || (categoryVal === 'personal' ? 'personal' : 'work'),
-    location: apiTask.latitude && apiTask.longitude ? {
+    location: apiTask.location && typeof apiTask.location.latitude === 'number' && typeof apiTask.location.longitude === 'number' ? {
+      latitude: apiTask.location.latitude,
+      longitude: apiTask.location.longitude,
+    } : (apiTask.latitude && apiTask.longitude ? {
       latitude: apiTask.latitude,
       longitude: apiTask.longitude,
-    } : null,
+    } : null),
     project: projectVal,
     category: categoryVal,
     rawProject: apiTask.project,
@@ -95,10 +98,20 @@ export function useTasks() {
     }
   };
 
-  const fetchTasks = useCallback(async () => {
+  const [page, setPage] = useState(1);
+  const [hasNextPage, setHasNextPage] = useState(false);
+
+  // When filters or search change, reset page back to 1
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, filterStatus, filterCategory, filterProject]);
+
+  const fetchTasks = useCallback(async (targetPage: number) => {
     setIsLoading(true);
     try {
       const params: any = {
+        page: targetPage,
+        limit: 10,
         search: debouncedSearch || undefined,
         status: filterStatus || undefined,
         category: filterCategory || undefined,
@@ -108,7 +121,18 @@ export function useTasks() {
       const response = await TaskService.getAllTasks(params);
       const parsedTasks = extractTasks(response);
       const mapped = parsedTasks.map(mapApiTaskToFrontend).filter(Boolean);
-      setTasks(mapped);
+
+      if (targetPage === 1) {
+        setTasks(mapped);
+      } else {
+        setTasks(prev => [...prev, ...mapped]);
+      }
+
+      if (response && response.success && response.data && response.data.meta) {
+        setHasNextPage(response.data.meta.hasNextPage);
+      } else {
+        setHasNextPage(false);
+      }
     } catch (error: any) {
       console.log('Error fetching tasks:', error);
       Alert.alert('Error', error?.message || 'Failed to fetch tasks');
@@ -122,10 +146,26 @@ export function useTasks() {
     fetchDropdownData();
   }, []);
 
-  // Fetch tasks when debounced search or filters change
+  // Fetch tasks when page or filter hooks change
   useEffect(() => {
-    fetchTasks();
-  }, [fetchTasks]);
+    fetchTasks(page);
+  }, [page, fetchTasks]);
+
+  const handleRefresh = () => {
+    if (page === 1) {
+      fetchTasks(1);
+    } else {
+      setPage(1);
+    }
+  };
+
+  const loadMore = () => {
+    if (!isLoading && hasNextPage) {
+      setPage(prev => prev + 1);
+    }
+  };
+
+  const appliedFiltersCount = [filterStatus, filterCategory, filterProject].filter(Boolean).length;
 
   const toggleTaskCompletion = async (task: any) => {
     const taskId = task.id || task._id;
@@ -210,6 +250,9 @@ export function useTasks() {
     categoryCount: categories.length,
     isLoading,
     fetchTasks,
+    handleRefresh,
+    loadMore,
+    appliedFiltersCount,
     toggleTaskCompletion,
     handleDeleteTask,
     toggleFilter,

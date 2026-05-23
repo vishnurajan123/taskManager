@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, FlatList } from 'react-native';
+import { View, Text, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
 import { CustomHeader } from '@components';
 import { useNotifications } from '@hooks';
+import Icon from 'react-native-vector-icons/FontAwesome';
 
 export function NotificationScreen() {
-  const { notifications } = useNotifications();
+  const { notifications, isLoading, fetchNotifications } = useNotifications();
 
   const renderItem = ({ item }: any) => (
     <View style={[styles.notificationCard, item.unread && styles.unreadCard]}>
@@ -24,6 +25,21 @@ export function NotificationScreen() {
         keyExtractor={item => item.id}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
+        onRefresh={fetchNotifications}
+        refreshing={isLoading}
+        ListEmptyComponent={
+          isLoading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color="#4a00b0" />
+            </View>
+          ) : (
+            <View style={styles.emptyContainer}>
+              <Icon name="bell-slash-o" size={48} color="#d0b8ff" />
+              <Text style={styles.emptyText}>All caught up!</Text>
+              <Text style={styles.emptySubText}>No new notifications at the moment.</Text>
+            </View>
+          )
+        }
       />
     </View>
   );
@@ -36,6 +52,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     padding: 20,
+    flexGrow: 1,
   },
   notificationCard: {
     backgroundColor: '#fff',
@@ -72,5 +89,28 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     lineHeight: 20,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 60,
+    gap: 8,
+  },
+  emptyText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#555',
+    marginTop: 12,
+  },
+  emptySubText: {
+    fontSize: 14,
+    color: '#999',
   },
 });
